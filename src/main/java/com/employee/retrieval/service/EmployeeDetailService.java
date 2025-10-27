@@ -29,10 +29,9 @@ public class EmployeeDetailService {
 		List<AggregationOperation> ops = new ArrayList<>();
 		ops.add(Aggregation.match(Criteria.where("_id").is(id)));
 
-		// Department
+	
 		ops.add(Aggregation.lookup("departments", "departmentId", "_id", "department"));
 
-		// EmployeeProject + Projects
 		ops.add(Aggregation.lookup("employee_projects", "_id", "employeeId", "eps"));
 		ops.add(Aggregation.lookup("projects", "eps.projectId", "_id", "projects"));
 
@@ -48,15 +47,12 @@ public class EmployeeDetailService {
 										new Document("$limit", 3)))
 						.append("as", "last3Reviews"));
 		ops.add(ctx -> reviewLookup);
-
-		// Merge project details with assigned date and role (null-safe, no List.of nulls)
 		Document addProjectsMerged = new Document("$set", new Document("projectsDetailed",
 		    new Document("$map", new Document("input", "$projects")
 		        .append("as", "p")
 		        .append("in", new Document()
 		            .append("id", "$$p._id")
 		            .append("name", "$$p.name")
-		            // match eps where projectId == current project _id
 		            .append("assignedDate", new Document("$let", new Document()
 		                .append("vars", new Document("match",
 		                    new Document("$filter", new Document()

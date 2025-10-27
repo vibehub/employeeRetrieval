@@ -24,57 +24,43 @@ import com.employee.retrieval.service.EmployeeQueryService;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 
-
 @RestController
 @RequestMapping("/api/employees")
 @Validated
 public class EmployeeController {
-private final EmployeeQueryService queryService;
-private final EmployeeDetailService detailService;
+	private final EmployeeQueryService queryService;
+	private final EmployeeDetailService detailService;
 
-
-public EmployeeController(EmployeeQueryService queryService, EmployeeDetailService detailService) {
-this.queryService = queryService; this.detailService = detailService;
-}
-
+	public EmployeeController(EmployeeQueryService queryService, EmployeeDetailService detailService) {
+		this.queryService = queryService;
+		this.detailService = detailService;
+	}
 
 // 1) List employees with filters
-@GetMapping
-public Page<EmployeeSummaryDTO> list(
-@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate reviewDate,
-@RequestParam(required = false) @Min(0) @Max(100) Integer minScore,
-@RequestParam(required = false, name = "departments") String departmentsCsv,
-@RequestParam(required = false, name = "projects") String projectsCsv,
-@RequestParam(defaultValue = "0") @Min(0) int page,
-@RequestParam(defaultValue = "20") @Min(1) @Max(200) int size) {
+	@GetMapping
+	public Page<EmployeeSummaryDTO> list(
+			@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate reviewDate,
+			@RequestParam(required = false) @Min(0) @Max(100) Integer minScore,
+			@RequestParam(required = false, name = "departments") String departmentsCsv,
+			@RequestParam(required = false, name = "projects") String projectsCsv,
+			@RequestParam(defaultValue = "0") @Min(0) int page,
+			@RequestParam(defaultValue = "20") @Min(1) @Max(200) int size) {
 
+		List<String> departmentNames = csvToList(departmentsCsv);
+		List<String> projectNames = csvToList(projectsCsv);
 
-List<String> departmentNames = csvToList(departmentsCsv);
-List<String> projectNames = csvToList(projectsCsv);
-
-
-return queryService.search(
-reviewDate,
-minScore,
-departmentNames,
-projectNames,
-PageRequest.of(page, size)
-);
-}
-
+		return queryService.search(reviewDate, minScore, departmentNames, projectNames, PageRequest.of(page, size));
+	}
 
 // 2) Detailed employee by id
-@GetMapping("/{id}")
-public EmployeeDetailDTO detail(@PathVariable String id) throws NotFoundException {
-return detailService.getById(id);
-}
+	@GetMapping("/{id}")
+	public EmployeeDetailDTO detail(@PathVariable String id) throws NotFoundException {
+		return detailService.getById(id);
+	}
 
-
-private static List<String> csvToList(String csv) {
-if (csv == null || csv.isBlank()) return List.of();
-return Arrays.stream(csv.split(","))
-.map(String::trim)
-.filter(s -> !s.isBlank())
-.collect(Collectors.toList());
-}
+	private static List<String> csvToList(String csv) {
+		if (csv == null || csv.isBlank())
+			return List.of();
+		return Arrays.stream(csv.split(",")).map(String::trim).filter(s -> !s.isBlank()).collect(Collectors.toList());
+	}
 }

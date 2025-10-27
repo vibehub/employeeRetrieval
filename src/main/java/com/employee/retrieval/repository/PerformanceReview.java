@@ -15,7 +15,7 @@ public class PerformanceReview {
 	private String employeeId; // FK Employee.id
 
 	private LocalDate reviewDate;
-	private Integer score; // assume 0-100
+	private Integer score; 
 	private String reviewComments;
 
 	public PerformanceReview() {
